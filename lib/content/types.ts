@@ -86,8 +86,15 @@ export interface OpenWhenLetter {
   subtitle: string;
   /** Letter body — one string per paragraph. */
   body: string[];
-  /** How you close the letter. */
-  signOff: string;
+  /** How you close the letter. Omit when the closing is part of `body`. */
+  signOff?: string;
+  /** Optional emoji printed on the envelope's wax seal (default: a sparkle). */
+  seal?: string;
+  /**
+   * "note" reads like a handwritten page — serif text on faint ruled lines,
+   * and a paragraph starting with "P.S." is set as a postscript.
+   */
+  variant?: "note";
 }
 
 export interface Reason {

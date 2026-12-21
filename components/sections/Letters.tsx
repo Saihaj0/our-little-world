@@ -64,7 +64,11 @@ export default function Letters({ letters }: { letters: OpenWhenLetter[] }) {
                 aria-hidden
                 className="mb-5 flex h-10 w-10 items-center justify-center rounded-full border border-rose/25 bg-rose/10 text-rose"
               >
-                <Sparkles className="h-4 w-4" />
+                {letter.seal ? (
+                  <span className="text-base leading-none">{letter.seal}</span>
+                ) : (
+                  <Sparkles className="h-4 w-4" />
+                )}
               </span>
               <h3 className="font-serif text-xl text-cream sm:text-[22px]">
                 {letter.title}
@@ -94,13 +98,24 @@ export default function Letters({ letters }: { letters: OpenWhenLetter[] }) {
             className="fixed inset-0 z-50 flex items-center justify-center bg-ink/90 p-4 backdrop-blur-md sm:p-8"
             onClick={() => setOpenId(null)}
           >
+            <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
+            {/* Envelope flap: swings open as the letter rises out. */}
+            {!reducedMotion && (
+              <motion.div
+                aria-hidden
+                initial={{ rotateX: 0, opacity: 1, y: 40 }}
+                animate={{ rotateX: -180, opacity: [1, 1, 0], y: 0 }}
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], opacity: { duration: 0.9, times: [0, 0.7, 1] } }}
+                style={{ transformOrigin: "top", transformPerspective: 900, clipPath: "polygon(0 0, 100% 0, 50% 100%)" }}
+                className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-burgundy-soft to-burgundy sm:h-36"
+              />
+            )}
             <motion.article
               initial={{ opacity: 0, y: reducedMotion ? 0 : 40, rotateX: reducedMotion ? 0 : -6 }}
               animate={{ opacity: 1, y: 0, rotateX: 0 }}
               exit={{ opacity: 0, y: reducedMotion ? 0 : 30 }}
               transition={{ duration: reducedMotion ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[85dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-rose/20 bg-gradient-to-b from-burgundy/80 to-ink/95 p-7 shadow-2xl sm:p-10"
+              className="relative max-h-[85dvh] w-full overflow-y-auto rounded-3xl border border-rose/20 bg-gradient-to-b from-burgundy/80 to-ink/95 p-7 shadow-2xl sm:p-10"
             >
               <button
                 ref={closeRef}
@@ -126,18 +141,51 @@ export default function Letters({ letters }: { letters: OpenWhenLetter[] }) {
                 className="my-6 block h-px w-20 bg-gradient-to-r from-rose/60 to-transparent"
               />
 
-              <div className="space-y-4">
-                {active.body.map((paragraph, i) => (
-                  <p key={i} className="text-[15.5px] leading-relaxed text-blush/95">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
+              {active.variant === "note" ? (
+                <div
+                  className="space-y-8 rounded-2xl border border-rose/10 bg-cream/[0.03] px-5 py-8 sm:px-8"
+                  style={{
+                    backgroundImage:
+                      "repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(240,169,192,0.08) 31px, rgba(240,169,192,0.08) 32px)",
+                  }}
+                >
+                  {active.body.map((paragraph, i) =>
+                    paragraph.startsWith("P.S.") ? (
+                      <p
+                        key={i}
+                        className="border-t border-dashed border-rose/25 pt-6 font-serif text-[17px] italic leading-8 text-rose sm:text-lg"
+                      >
+                        {paragraph}
+                      </p>
+                    ) : (
+                      <p
+                        key={i}
+                        className={`font-serif leading-8 text-blush ${
+                          i === 0 ? "text-2xl text-cream sm:text-[28px]" : "text-[17px] sm:text-lg"
+                        }`}
+                      >
+                        {paragraph}
+                      </p>
+                    ),
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {active.body.map((paragraph, i) => (
+                    <p key={i} className="text-[15.5px] leading-relaxed text-blush/95">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              )}
 
-              <p className="mt-8 text-right font-serif text-xl italic text-rose">
-                {active.signOff}
-              </p>
+              {active.signOff && (
+                <p className="mt-8 text-right font-serif text-xl italic text-rose">
+                  {active.signOff}
+                </p>
+              )}
             </motion.article>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
