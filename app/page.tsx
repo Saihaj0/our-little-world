@@ -12,6 +12,7 @@ import {
   bucketItems,
   finalLetter,
   futurePlans,
+  decemberChapter,
 } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -43,6 +44,7 @@ export default async function Home() {
       bucketItems={bucketItems}
       finalLetter={finalLetter}
       futurePlans={futurePlans}
+      december={decemberChapter}
     />
   );
 }

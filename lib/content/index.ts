@@ -17,3 +17,4 @@ export { openWhenLetters } from "./letters";
 export { reasons } from "./reasons";
 export { songs } from "./songs";
 export { bucketItems } from "./bucket-list";
+export { decemberChapter } from "./december";

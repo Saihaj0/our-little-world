@@ -144,3 +144,29 @@ export interface FinalLetter {
   body: string[];
   signOff: string;
 }
+
+/** The December 2026 long-distance diary chapter. */
+export interface DecemberChapter {
+  /** Small line above the title, e.g. "December 2026". */
+  kicker: string;
+  /** Full chapter title. */
+  title: string;
+  /** Big cover heading. */
+  coverHeading: string;
+  /** Cover subtitle. */
+  coverSubtitle: string;
+  /** Tagline shown at the top of the diary page. */
+  tagline: string;
+  /** The story. One string per paragraph, shown exactly as written. */
+  story: string[];
+  /** The index in `story` AFTER which the highlighted quote appears. */
+  quoteAfter: number;
+  /** The highlighted quote. */
+  quote: string;
+  /** Title for the "looking forward to" notes. */
+  notesTitle: string;
+  /** The little notes. */
+  notes: string[];
+  /** Subtle closing line. */
+  ending: string;
+}

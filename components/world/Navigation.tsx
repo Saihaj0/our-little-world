@@ -16,6 +16,7 @@ interface NavSection {
 
 const SECTIONS: NavSection[] = [
   { id: "story", label: "Our story" },
+  { id: "december", label: "December 2026" },
   { id: "gallery", label: "Gallery" },
   { id: "letters", label: "Letters" },
   { id: "reasons", label: "Reasons" },
