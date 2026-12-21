@@ -312,7 +312,7 @@ export default function BucketList({ items }: { items: BucketItem[] }) {
           </button>
         </form>
         <p className="mt-3 text-center text-xs text-mauve/80">
-        Little things we dream of, memories we'll make together. ❤️
+        Little things we dream of, memories we&apos;ll make together. ❤️
         </p>
       </Reveal>
 
