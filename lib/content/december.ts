@@ -1,4 +1,4 @@
-import type { DecemberChapter } from "./types";
+import type { DecemberChapter, DecemberGoodbye } from "./types";
 
 /**
  * DECEMBER 2026 — our long-distance chapter.
@@ -41,4 +41,37 @@ export const decemberChapter: DecemberChapter = {
     "All the ordinary little moments.",
   ],
   ending: "Different places, different routines, but still the same two idiots in love. ❤️",
+};
+
+/**
+ * 8 DECEMBER 2026 — the goodbye. Shown exactly as written, one string per
+ * paragraph. The paragraph at `emphasisIndex` is the bold, highlighted line;
+ * `closing` is the final line, shown as a closing quote.
+ */
+export const decemberGoodbye: DecemberGoodbye = {
+  kicker: "8 December 2026",
+  title: "8 December 2026 — The Day I Had to Say Goodbye Again ❤️",
+  tagline: "The Day I Had to Say Goodbye Again. ❤️",
+  story: [
+    "I don't think I'll ever forget this day.",
+    "Before everything went back to long distance, I got to spend 3–4 days with you at your place. And honestly, those few days meant so much to me. Just having you around, spending time together, doing our usual little things and getting to be with you without worrying about the distance felt so nice.",
+    "But somewhere in the back of our minds, we both knew that we were running out of time.",
+    "And I think that's what made everything so emotional.",
+    "The day before you left, we both ended up crying. We just couldn't control it anymore. I guess sometimes you realise how much someone means to you when you know you have to go back to missing them again. Neither of us really wanted that moment to come, but we knew it was coming.",
+    "Then came the 8th.",
+    "You left for home, and I came to drop you off. I don't even know how to explain what that moment felt like. Knowing that after this, we wouldn't be seeing each other whenever we wanted to, and that we'd have to go back to calls, messages and waiting for the next time we could meet.",
+    "I remember trying so hard to control my emotions. Not because I wasn't sad, and definitely not because it didn't hurt. I was hurting too. But somewhere in my head, I kept thinking that if I broke down right there, who would take care of you? You were going to be alone, and I just wanted you to be okay.",
+    "So I tried to be strong, even though a part of me really wanted to cry and just hold you a little longer.",
+    "I wish goodbye moments came with a little extra time. Just five more minutes, one more hug, one more conversation, one more moment where we didn't have to think about leaving.",
+    "I don't know if I'll ever get used to saying goodbye to you. Maybe that's because every time I do, all I can think about is how much I wish I could stay.",
+    "But Dumbo, I hope you know that even when I was trying to hold back my tears, I was missing you already.",
+    "Those 3–4 days might have seemed like just a few ordinary days together, but to me, they were so much more. They were little moments I wanted to hold on to before we went back to being miles apart.",
+    "And if I could go back to that day, I would probably hug you a little longer.",
+    "Not because I didn't know we'd meet again, but because I never seem to get enough time with you.",
+    "I was trying to be strong for you that day, but the truth is, I didn't want to let you go either.",
+    "I love you, Dumbo. And someday, I hope our goodbyes are no longer at airports, but just little goodnights before we fall asleep in the same place.",
+  ],
+  emphasisIndex: 15,
+  closing: "Until then, I'll keep counting down to every next hug. ❤️🧿",
+  coverCaption: "Just five more minutes, one more hug.",
 };

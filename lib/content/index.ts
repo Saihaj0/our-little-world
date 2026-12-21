@@ -18,3 +18,4 @@ export { reasons } from "./reasons";
 export { songs } from "./songs";
 export { bucketItems } from "./bucket-list";
 export { decemberChapter } from "./december";
+export { decemberGoodbye } from "./december";

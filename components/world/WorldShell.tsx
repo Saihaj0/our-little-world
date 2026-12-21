@@ -17,6 +17,7 @@ import Navigation from "./Navigation";
 import BackToTop from "./BackToTop";
 import Hero from "@/components/sections/Hero";
 import Timeline from "@/components/sections/Timeline";
+import DecemberGoodbye from "@/components/sections/DecemberGoodbye";
 import DecemberChapter from "@/components/sections/DecemberChapter";
 import Gallery from "@/components/sections/Gallery";
 import Letters from "@/components/sections/Letters";
@@ -36,6 +37,7 @@ import type {
   FinalLetter,
   FuturePlan,
   DecemberChapter as DecemberChapterType,
+  DecemberGoodbye as DecemberGoodbyeType,
 } from "@/lib/content";
 
 const INTRO_SEEN_KEY = "olw:intro-seen";
@@ -51,6 +53,7 @@ interface WorldShellProps {
   finalLetter: FinalLetter;
   futurePlans: FuturePlan[];
   december: DecemberChapterType;
+  goodbye: DecemberGoodbyeType;
 }
 
 export default function WorldShell(props: WorldShellProps) {
@@ -102,6 +105,7 @@ export default function WorldShell(props: WorldShellProps) {
         <main>
           <Hero profile={props.profile} />
           <Timeline entries={props.timeline} />
+          <DecemberGoodbye entry={props.goodbye} />
           <DecemberChapter chapter={props.december} />
           <Gallery photos={props.gallery} />
           <Letters letters={props.letters} />

@@ -183,7 +183,7 @@ export default function DecemberChapter({ chapter }: { chapter: DecemberChapterT
 
   return (
     <section
-      id="december"
+      id="long-distance"
       aria-labelledby="december-title"
       className="relative scroll-mt-24 overflow-hidden px-5 py-24 sm:px-8 sm:py-32"
     >

@@ -170,3 +170,21 @@ export interface DecemberChapter {
   /** Subtle closing line. */
   ending: string;
 }
+
+/** The 8 December 2026 goodbye — the diary page just before the long-distance chapter. */
+export interface DecemberGoodbye {
+  /** Date line, e.g. "8 December 2026". */
+  kicker: string;
+  /** Full title. */
+  title: string;
+  /** Diary sub-line under the date. */
+  tagline: string;
+  /** The story. One string per paragraph, shown exactly as written. */
+  story: string[];
+  /** Index in `story` of the sentence that gets the special bold emphasis. */
+  emphasisIndex: number;
+  /** Closing quote shown as a boarding-pass card after the story. */
+  closing: string;
+  /** Short caption under the cover illustration. */
+  coverCaption: string;
+}
