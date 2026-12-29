@@ -31,7 +31,7 @@ select test.eq('a stranger sees no posts', (select count(*) from public.daily_po
 select test.refused('a stranger cannot post into the relationship',
   format($f$insert into public.daily_posts (relationship_id, author_id, content, status) values (%L, %L, 'hi', 'published')$f$, :'rel', :'stranger'));
 commit;
-select test.eq('no notification for a draft', (select count(*) from public.notifications), 0::bigint);
+select test.eq('no notification for a draft', (select count(*) from public.notifications where notification_type <> 'collectible'), 0::bigint);
 
 -- ===== Publish ===========================================================
 begin;
@@ -201,7 +201,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', :'partner', true);
 insert into public.daily_posts (relationship_id, author_id, content, status) values (:'rel', :'partner', 'quiet one', 'published');
 commit;
-select test.eq('with diary updates switched off, no notification', (select count(*) from public.notifications where recipient_id = :'owner'), 0::bigint);
+select test.eq('with diary updates switched off, no notification', (select count(*) from public.notifications where recipient_id = :'owner' and notification_type <> 'collectible'), 0::bigint);
 update public.notification_preferences set diary_enabled = true where user_id = :'owner';
 
 -- ===== Deleting a post removes what hangs off it ========================

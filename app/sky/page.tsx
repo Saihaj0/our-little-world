@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import SkyClient from "@/components/sky/SkyClient";
+import ScenePeek from "@/components/characters/ScenePeek";
 import { getCurrentUser } from "@/lib/auth/current";
 import { getMemberContext } from "@/lib/server/context";
 import { loadSky } from "@/lib/server/sky";
@@ -24,6 +25,7 @@ export default async function SkyPage() {
         <p className="mt-3 font-serif text-lg italic text-blush">Somewhere under this same sky, I&apos;m thinking of you.</p>
         <p className="mt-1 text-sm text-mauve">Different places. Different routines. One little world.</p>
       </header>
+      <ScenePeek ctx={ctx} event="stargaze" className="mb-8" />
       <SkyClient me={ctx.person} places={data.places} wishes={data.wishes} invitations={data.invitations} session={data.session}
         serverNow={Date.now()} partnerJoined={!!ctx.otherUserId} />
     </main>

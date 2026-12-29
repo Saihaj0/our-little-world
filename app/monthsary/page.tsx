@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import ScenePeek from "@/components/characters/ScenePeek";
+import { celebrationToday } from "@/lib/characters";
 import { getCurrentUser } from "@/lib/auth/current";
 import { getMemberContext } from "@/lib/server/context";
 import { signMedia, type MediaItem } from "@/lib/server/media";
@@ -54,9 +56,11 @@ export default async function MonthsaryPage({ searchParams }: { searchParams: Pr
     attachments: byLetter.get(l.id) ?? [],
   }));
 
+  const celebrate = celebrationToday(start, now);
   const wanted = Number((await searchParams).open);
   return (
     <Shell isOwner={isOwner}>
+      {celebrate && <ScenePeek ctx={ctx} event={celebrate} className="mb-10" />}
       <MonthsaryClient
         items={items}
         isOwner={isOwner}

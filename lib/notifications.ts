@@ -7,6 +7,7 @@ export const PREF_CATEGORIES = [
   { key: "sky_enabled", label: "Stargazing", hint: "Invitations to look at the sky together." },
   { key: "diary_enabled", label: "Diary updates", hint: "New moments and replies in A Day in My Life." },
   { key: "restorations_enabled", label: "Memory restoration", hint: "Invitations and finished memories." },
+  { key: "collectibles_enabled", label: "Keepsakes", hint: "When a little keepsake is unlocked." },
 ] as const;
 export type PrefKey = (typeof PREF_CATEGORIES)[number]["key"];
 
@@ -28,6 +29,7 @@ export function notificationHref(type: string, entityId: string | null): string 
     case "wish": return "/sky";
     case "restoration_invite":
     case "restoration_ready": return entityId ? `/restoration/${entityId}` : "/restoration";
+    case "collectible": return "/characters/collection";
     case "diary_post":
     case "diary_reply": return "/diary";
     case "collectible": return "/characters/collection";

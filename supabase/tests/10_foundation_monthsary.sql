@@ -143,9 +143,9 @@ select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222
 select test.eq('Dumbo got exactly one letter notification',
   (select count(*) from public.notifications where notification_type = 'monthsary_letter'), 1::bigint);
 select test.eq('notification text is the agreed message',
-  (select message from public.notifications limit 1), 'Dumbo, a new little letter is waiting for you. 💌');
+  (select message from public.notifications where notification_type = 'monthsary_letter' limit 1), 'Dumbo, a new little letter is waiting for you. 💌');
 update public.notifications set read_at = now();
-select test.eq('Dumbo can mark it read', (select read_at is not null from public.notifications limit 1), true);
+select test.eq('Dumbo can mark it read', (select read_at is not null from public.notifications where notification_type = 'monthsary_letter' limit 1), true);
 select test.refused('Dumbo cannot rewrite a notification''s text',
   $f$update public.notifications set message = 'edited'$f$);
 select test.refused('Dumbo cannot create notifications',
@@ -157,7 +157,7 @@ begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
 select test.eq('Saihaj does not see Dumbo''s notifications',
-  (select count(*) from public.notifications), 0::bigint);
+  (select count(*) from public.notifications where notification_type <> 'collectible'), 0::bigint);
 commit;
 
 -- =====================================================================

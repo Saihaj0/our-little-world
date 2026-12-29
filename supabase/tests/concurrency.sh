@@ -82,4 +82,39 @@ grep -q conflict "$CO"/e* || fail "simultaneous caption edits: the loser was not
 echo "ok   two simultaneous caption edits: one wins, the other gets a conflict (nothing silently lost)"
 rm -rf "$CO"
 
+# 6) Both people publish their FIRST diary entry at the very same instant (fresh relationship).
+#    The keepsake must be awarded exactly once, and each person told exactly once.
+A3=66666666-6666-6666-6666-666666666661
+B3=66666666-6666-6666-6666-666666666662
+"${PSQL[@]}" >/dev/null <<SQL
+insert into auth.users (id, email) values ('$A3', 'saihaj3@example.test'), ('$B3', 'dumbo3@example.test');
+SQL
+REL3=$("${PSQL[@]}" -tA -c "select public.bootstrap_relationship('saihaj3@example.test', 'dumbo3@example.test', date '2025-01-01')")
+for U in $A3 $B3; do
+  ( "${PSQL[@]}" -c "begin; set role authenticated; select set_config('request.jwt.claim.sub','$U',true); insert into public.daily_posts (relationship_id, author_id, content, status) values ('$REL3', '$U', 'first', 'published'); select pg_sleep(0.4); commit" >/dev/null 2>&1 ) &
+done
+wait
+NP=$("${PSQL[@]}" -tA -c "select count(*) from public.daily_posts where relationship_id = '$REL3'")
+NU=$("${PSQL[@]}" -tA -c "select count(*) from public.unlocked_collectibles where relationship_id = '$REL3' and collectible_id = 'polaroid_camera'")
+NN=$("${PSQL[@]}" -tA -c "select count(*) from public.notifications where notification_type = 'collectible' and related_entity_id = (select id from public.unlocked_collectibles where relationship_id = '$REL3')")
+[ "$NP" = 2 ] || fail "simultaneous first posts: expected both to be published, got $NP"
+[ "$NU" = 1 ] || fail "simultaneous first posts: expected exactly 1 keepsake, got $NU"
+[ "$NN" = 2 ] || fail "simultaneous first posts: expected exactly 2 notifications, got $NN"
+echo "ok   both people sharing their first moment at the same instant: one keepsake, 2 notifications"
+
+# 7) The shared room: two people save from the same version at the same instant. One wins; nothing is silently lost.
+"${PSQL[@]}" -c "begin; set role authenticated; select set_config('request.jwt.claim.sub','$A3',true); select public.save_room_layout(0, '[]'::jsonb); commit" >/dev/null
+CR=$(mktemp -d)
+for U in $A3 $B3; do
+  ( "${PSQL[@]}" -c "begin; set role authenticated; select set_config('request.jwt.claim.sub','$U',true); select public.save_room_layout(1, '[{\"item\":\"sofa\",\"x\":10,\"y\":10}]'::jsonb); select pg_sleep(0.4); commit" >/dev/null 2>"$CR/e$U" && touch "$CR/ok$U" ) &
+done
+wait
+W=$(ls "$CR" | grep -c '^ok' || true)
+V=$("${PSQL[@]}" -tA -c "select version from public.room_layouts where relationship_id = '$REL3'")
+[ "$W" = 1 ] || fail "simultaneous room saves: expected exactly 1 winner, got $W"
+[ "$V" = 2 ] || fail "simultaneous room saves: expected version 2, got $V"
+grep -q conflict "$CR"/e* || fail "simultaneous room saves: the loser was not told about the conflict"
+echo "ok   two simultaneous room saves: one wins, the other gets a conflict"
+rm -rf "$CR"
+
 rm -rf "$OUT"

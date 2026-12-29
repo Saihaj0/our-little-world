@@ -17,7 +17,7 @@ export default async function SettingsPage() {
   const { data } = await ctx.supabase.from("notification_preferences").select("*").eq("user_id", ctx.userId).maybeSingle();
   const prefs = {
     taps_enabled: data?.taps_enabled ?? true, letters_enabled: data?.letters_enabled ?? true, replies_enabled: data?.replies_enabled ?? true,
-    sky_enabled: data?.sky_enabled ?? true, diary_enabled: data?.diary_enabled ?? true, restorations_enabled: data?.restorations_enabled ?? true,
+    sky_enabled: data?.sky_enabled ?? true, diary_enabled: data?.diary_enabled ?? true, restorations_enabled: data?.restorations_enabled ?? true, collectibles_enabled: data?.collectibles_enabled ?? true,
     push_enabled: data?.push_enabled ?? false,
   };
   return (

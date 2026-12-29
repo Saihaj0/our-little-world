@@ -229,5 +229,5 @@ insert into public.memory_restorations (relationship_id, creator_id, title, stat
 insert into public.restoration_questions (restoration_id, question_text, display_order) values (:'r3', 'Q?', 1);
 select public.open_restoration(:'r3');
 commit;
-select test.eq('with restoration updates off, no invitation notification', (select count(*) from public.notifications where recipient_id = :'partner'), 0::bigint);
+select test.eq('with restoration updates off, no invitation notification', (select count(*) from public.notifications where recipient_id = :'partner' and notification_type <> 'collectible'), 0::bigint);
 update public.notification_preferences set restorations_enabled = true where user_id = :'partner';

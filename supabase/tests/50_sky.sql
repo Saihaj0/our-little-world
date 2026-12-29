@@ -105,7 +105,7 @@ select set_config('request.jwt.claim.sub', :'owner', true);
 select test.eq('declining creates no session', public.respond_to_sky(:'inv2', false) is null, true);
 commit;
 select test.eq('...and nobody is notified of a decline',
-  (select count(*) from public.notifications where recipient_id = :'partner'), 0::bigint);
+  (select count(*) from public.notifications where recipient_id = :'partner' and notification_type <> 'collectible'), 0::bigint);
 select test.eq('...the invitation is marked declined', (select status from public.sky_invitations where id = :'inv2'), 'declined');
 
 begin;

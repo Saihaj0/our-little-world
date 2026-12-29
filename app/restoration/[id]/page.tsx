@@ -6,6 +6,7 @@ import AnswerForm from "@/components/restoration/AnswerForm";
 import CompletedExtras from "@/components/restoration/CompletedExtras";
 import RestorationLive from "@/components/restoration/RestorationLive";
 import RevealStage, { type Side } from "@/components/restoration/RevealStage";
+import ScenePeek from "@/components/characters/ScenePeek";
 import { getCurrentUser } from "@/lib/auth/current";
 import { isUuid } from "@/lib/media";
 import { getMemberContext } from "@/lib/server/context";
@@ -50,6 +51,7 @@ export default async function RestorationPage({ params }: { params: Promise<{ id
           <FirstViewFlag id={r.id}>{(animate) => (
             <RevealStage title={r.title} dateText={r.dateText} locationText={r.locationText} photoUrl={r.photoUrl} questions={qs} sides={sides} animate={animate} />
           )}</FirstViewFlag>
+          <ScenePeek ctx={ctx} event="restoration" photoUrl={r.photoUrl} className="mt-10" />
           <CompletedExtras id={r.id} caption={r.sharedCaption} version={r.captionVersion} favourite={r.favourite} onTimeline={r.onTimeline} extra={r.extraMedia} completedAt={r.completedAt} />
         </>
       ) : (

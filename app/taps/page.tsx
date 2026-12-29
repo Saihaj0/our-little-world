@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import ScenePeek from "@/components/characters/ScenePeek";
 import { getCurrentUser } from "@/lib/auth/current";
 import { getMemberContext } from "@/lib/server/context";
 import { TAP_TYPES, TAPS } from "@/lib/taps";
@@ -32,6 +33,7 @@ export default async function TapsPage({ searchParams }: { searchParams: Promise
         <h1 className="font-serif text-4xl text-cream sm:text-5xl">Little moments you thought of me</h1>
         <p className="mt-3 text-blush">Tiny hellos that crossed the distance.</p>
       </header>
+      <ScenePeek ctx={ctx} event="tap" className="mb-8" />
       <nav aria-label="Which taps" className="mb-8 flex justify-center gap-3 text-sm">
         <Link href="/taps" className={`rounded-full border px-4 py-1.5 ${!sent ? "border-rose/60 text-rose" : "border-cream/15 text-mauve"}`}>From {otherName}</Link>
         <Link href="/taps?view=sent" className={`rounded-full border px-4 py-1.5 ${sent ? "border-rose/60 text-rose" : "border-cream/15 text-mauve"}`}>Ones I sent</Link>
