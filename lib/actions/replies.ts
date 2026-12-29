@@ -10,11 +10,13 @@ export type { ReplyView };
 
 export type ReplyTarget =
   | { kind: "static"; staticKind: "letter" | "memory" | "story"; key: string }
-  | { kind: "monthsary"; letterId: string };
+  | { kind: "monthsary"; letterId: string }
+  | { kind: "post"; postId: string };
 
 const MAX_LEN = 10000;
 
 function targetColumns(target: ReplyTarget): Record<string, string> | null {
+  if (target.kind === "post") return isUuid(target.postId) ? { post_id: target.postId } : null;
   if (target.kind === "monthsary") return isUuid(target.letterId) ? { monthsary_letter_id: target.letterId } : null;
   return getReplyTarget(target.staticKind, target.key) ? { static_kind: target.staticKind, static_key: target.key } : null;
 }

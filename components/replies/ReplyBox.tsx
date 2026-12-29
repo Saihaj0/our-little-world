@@ -36,8 +36,8 @@ export default function ReplyBox({ target, heading = "A little something from yo
   const token = useRef(crypto.randomUUID());
   const hydratedDraft = useRef(false);
 
-  const key = target.kind === "monthsary" ? target.letterId : `${target.staticKind}:${target.key}`;
-  const filter = target.kind === "monthsary" ? `monthsary_letter_id=eq.${target.letterId}` : `static_key=eq.${target.key}`;
+  const key = target.kind === "monthsary" ? target.letterId : target.kind === "post" ? target.postId : `${target.staticKind}:${target.key}`;
+  const filter = target.kind === "monthsary" ? `monthsary_letter_id=eq.${target.letterId}` : target.kind === "post" ? `post_id=eq.${target.postId}` : `static_key=eq.${target.key}`;
 
   const refresh = useCallback(async () => {
     const res = await loadReplies(target);
