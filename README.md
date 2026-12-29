@@ -188,6 +188,10 @@ accounts** (Saihaj and Dumbo) and switches on seven shared features:
 The homepage gains a section called **A Little More of Us**, and the menu gains
 a **More of us** group, only once the backend is on.
 
+> **Keys:** the app supports Supabase's newer publishable/secret keys and the
+> legacy anon/service_role keys (`NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+> `SUPABASE_SERVICE_ROLE_KEY`). If both are set, the new ones win.
+
 > **Important:** once Supabase is configured, the old shared password **stops
 > working** (it is not a back door). Both of you sign in with your own account.
 > To go back, remove the Supabase variables and redeploy.
@@ -249,12 +253,14 @@ Nothing here runs automatically. Do the steps in order.
 
 **D. Get your keys**
 
-8. **Project Settings → API** shows: the **Project URL**, the **anon public** key
-   and the **service_role** key.
-   - The URL and anon key are designed to be public (Row Level Security protects
-     the data).
-   - The **service_role key is a master key. Never put it in the browser, in the
-     repository, or in a message.** It is only used by the daily job.
+8. **Project Settings → API Keys** shows the **Project URL**, a **publishable**
+   key (`sb_publishable_…`) and a **secret** key (`sb_secret_…`). (Older
+   projects show a legacy `anon` and `service_role` key; those still work too.)
+   - The URL and publishable key are designed to be public (Row Level Security
+     protects the data).
+   - The **secret key is a master key. Never put it in the browser, in the
+     repository, or in a message.** It is only used by the daily job. The app
+     refuses to use a secret key as the public key.
 9. Make a random secret for the daily job (16+ characters), e.g. in a terminal:
 
        node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"
@@ -276,10 +282,10 @@ Nothing here runs automatically. Do the steps in order.
     | Variable | Value | Secret? |
     | --- | --- | --- |
     | `SITE_PASSWORD`, `SESSION_SECRET` | keep as they are | yes |
-    | `NEXT_PUBLIC_SUPABASE_URL` | Project URL | no |
-    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon public key | no |
-    | `SAIHAJ_EMAIL`, `DUMBO_EMAIL` | the two emails | no |
-    | `SUPABASE_SERVICE_ROLE_KEY` | service_role key | **YES** |
+    | `NEXT_PUBLIC_SUPABASE_URL` | Project URL, e.g. `https://bjyaldzhqrfhyyzhxjab.supabase.co` | no |
+    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable key `sb_publishable_…` | no |
+    | `SAIHAJ_EMAIL`, `DUMBO_EMAIL` | the two emails (must match the users from step 3 exactly) | no |
+    | `SUPABASE_SECRET_KEY` | secret key `sb_secret_…` | **YES** |
     | `CRON_SECRET` | the random secret from step 9 | **YES** |
     | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | VAPID public key (optional) | no |
     | `VAPID_PRIVATE_KEY` | VAPID private key (optional) | **YES** |

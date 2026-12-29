@@ -12,7 +12,7 @@ TOKEN=$(curl -s -i --noproxy '*' -X POST -H 'content-type: application/json' -d 
 code=$(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' -H "Cookie: olw_session=$TOKEN" localhost:3112/)
 echo "legacy mode, valid cookie, /  -> $code (expect 200)"; [ "$code" = 200 ] || fail=1
 pkill -P $A; kill $A 2>/dev/null; sleep 2; rm -rf .next
-NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:9 NEXT_PUBLIC_SUPABASE_ANON_KEY=fake SAIHAJ_EMAIL=a@example.com DUMBO_EMAIL=b@example.com npm run dev -- -p 3113 >/tmp/bypass-b.log 2>&1 & B=$!
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:9 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_fake SAIHAJ_EMAIL=a@example.com DUMBO_EMAIL=b@example.com npm run dev -- -p 3113 >/tmp/bypass-b.log 2>&1 & B=$!
 sleep 10
 for p in / /diary /sky /characters /monthsary /replies /restoration /taps /settings; do
   r=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --noproxy '*' -H "Cookie: olw_session=$TOKEN" localhost:3113$p)

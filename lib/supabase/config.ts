@@ -10,6 +10,8 @@
  * is read ONLY in server-only code (see lib/supabase/admin.ts).
  */
 
+import { pickPublicKey } from "./keys";
+
 export type PersonId = "saihaj" | "dumbo";
 
 export const PEOPLE: Record<PersonId, { name: string; role: "owner" | "partner" }> = {
@@ -29,7 +31,8 @@ export interface SupabasePublicConfig {
 /** Public Supabase settings, or null when the backend isn't configured. */
 export function getSupabasePublicConfig(): SupabasePublicConfig | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  // Literal names so Next.js can inline them into the browser bundle.
+  const anonKey = pickPublicKey(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   if (!url || !anonKey) return null;
   return { url, anonKey };
 }
