@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant, Inter } from "next/font/google";
+import { Caveat, Cormorant, Inter } from "next/font/google";
 import "./globals.css";
 
 const serifFace = Cormorant({
@@ -20,6 +20,13 @@ const sansFace = Inter({
  * Metadata is deliberately generic — the OG tags never reveal that this is
  * a couple's private site, let alone any names or details.
  */
+const handFace = Caveat({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  variable: "--font-hand-face",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Our Little World",
   description: "A quiet corner of the universe.",
@@ -42,7 +49,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${serifFace.variable} ${sansFace.variable}`}>
+    <html lang="en" className={`${serifFace.variable} ${sansFace.variable} ${handFace.variable}`}>
       <body className="film-grain min-h-dvh antialiased">{children}</body>
     </html>
   );

@@ -26,6 +26,8 @@ import Songs from "@/components/sections/Songs";
 import BucketList from "@/components/sections/BucketList";
 import { FinalLetterSection, FuturePlansSection } from "@/components/sections/FinalLetter";
 import Footer from "@/components/world/Footer";
+import { SharedWorldProvider } from "@/components/shared/SharedWorldProvider";
+import type { PersonId } from "@/lib/supabase/config";
 import type {
   SiteProfile,
   TimelineEntry,
@@ -56,6 +58,8 @@ interface WorldShellProps {
   goodbye: DecemberGoodbyeType;
   /** True once the Supabase backend is configured (unlocks shared-world links). */
   sharedWorld?: boolean;
+  /** Which account is signed in (shared-world mode only). */
+  person?: PersonId | null;
 }
 
 export default function WorldShell(props: WorldShellProps) {
@@ -83,7 +87,7 @@ export default function WorldShell(props: WorldShellProps) {
   }, [introDone]);
 
   return (
-    <>
+    <SharedWorldProvider enabled={!!props.sharedWorld} person={props.person ?? null}>
       <AmbientBackground />
 
       <AnimatePresence>
@@ -120,6 +124,6 @@ export default function WorldShell(props: WorldShellProps) {
         <Footer herName={props.profile.herName} />
         <BackToTop />
       </div>
-    </>
+    </SharedWorldProvider>
   );
 }

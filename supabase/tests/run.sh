@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Applies the migrations to a throw-away Postgres and runs the security tests.
-# Needs PostgreSQL server binaries (e.g. apt install postgresql). Run: npm run test:db
+# Applies every migration to a throw-away Postgres, then runs each numbered
+# test file in order. Needs PostgreSQL server binaries. Run: npm run test:db
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -9,7 +9,6 @@ PGBIN="$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)"
 
 DIR="$(mktemp -d)"; PORT=54329
 chmod 755 "$DIR"
-# Postgres refuses to run as root; hand it to the postgres user if we are root.
 RUN=""; if [ "$(id -u)" = 0 ]; then chown postgres "$DIR"; RUN="runuser -u postgres --"; fi
 cleanup() { $RUN "$PGBIN/pg_ctl" -D "$DIR/data" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$DIR"; }
 trap cleanup EXIT
@@ -22,7 +21,14 @@ PSQL=(psql -h /tmp -p $PORT -U postgres -v ON_ERROR_STOP=1 -q -t -A)
 PSQL+=(-d olw)
 "${PSQL[@]}" -f supabase/tests/stub_supabase.sql
 for m in supabase/migrations/*.sql; do echo "• applying $m"; "${PSQL[@]}" -f "$m"; done
-OUT="$("${PSQL[@]}" -f supabase/tests/rls_test.sql 2>&1)" || { echo "$OUT" | grep -E "FAIL|ERROR" | head; echo "DATABASE TESTS FAILED"; exit 1; }
-echo "$OUT" | sed -n -e 's/^psql:[^ ]* NOTICE:  //p' -e 's/^NOTICE:  //p' | grep '^ok' | sed 's/ (refused:.*//'
-echo "$OUT" | grep -c '^psql:.*NOTICE:  ok' | xargs -I{} echo "{} checks passed"
+
+TOTAL=0
+for t in supabase/tests/[0-9]*.sql; do
+  OUT="$("${PSQL[@]}" -f "$t" 2>&1)" || { echo "$OUT" | grep -E "FAIL|ERROR" | head; echo "DATABASE TESTS FAILED in $t"; exit 1; }
+  N=$(echo "$OUT" | grep -c 'NOTICE:  ok' || true)
+  echo "• $(basename "$t"): $N checks passed"
+  [ "${VERBOSE:-}" = 1 ] && echo "$OUT" | sed -n 's/.*NOTICE:  //p'
+  TOTAL=$((TOTAL + N))
+done
+echo "$TOTAL checks passed"
 echo "ALL DATABASE TESTS PASSED"

@@ -10,6 +10,7 @@ import { MapPin } from "lucide-react";
 import Image from "next/image";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeading from "@/components/ui/SectionHeading";
+import ReplyToggle from "@/components/replies/ReplyToggle";
 import type { TimelineEntry } from "@/lib/content";
 
 export default function Timeline({ entries }: { entries: TimelineEntry[] }) {
@@ -91,6 +92,8 @@ export default function Timeline({ entries }: { entries: TimelineEntry[] }) {
                           {entry.location}
                         </p>
                       )}
+
+                      <ReplyToggle target={{ kind: "static", staticKind: "memory", key: entry.id }} label="Write back about this memory" />
                     </article>
                   </Reveal>
                 </div>

@@ -13,6 +13,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Fragment } from "react";
 import Reveal from "@/components/ui/Reveal";
+import ReplyToggle from "@/components/replies/ReplyToggle";
 import type { DecemberGoodbye as DecemberGoodbyeType } from "@/lib/content";
 
 /** Runway edge lights, in perspective (fixed positions → no hydration mismatch). */
@@ -280,6 +281,10 @@ export default function DecemberGoodbye({ entry }: { entry: DecemberGoodbyeType 
             </span>
           </a>
         </Reveal>
+
+        <div className="mx-auto mt-12 max-w-2xl px-5">
+          <ReplyToggle target={{ kind: "static", staticKind: "story", key: "december-goodbye" }} label="Write back about this story" />
+        </div>
       </div>
     </section>
   );

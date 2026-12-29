@@ -1,64 +1,70 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/current";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getMemberContext } from "@/lib/server/context";
+import { signMedia, type MediaItem } from "@/lib/server/media";
 import { parseDateOnly, unlockedCount } from "@/lib/monthsary";
-import MonthsaryClient, { type EnvelopeItem } from "./MonthsaryClient";
+import MonthsaryClient, { type LetterItem } from "./MonthsaryClient";
 
 export const metadata: Metadata = { title: "Monthsary letters" };
 export const dynamic = "force-dynamic";
 
-export default async function MonthsaryPage() {
+export default async function MonthsaryPage({ searchParams }: { searchParams: Promise<{ open?: string }> }) {
   const me = await getCurrentUser();
   if (!me) redirect("/welcome");
-  if (me.mode !== "supabase") notFound(); // needs the shared-world backend
+  const ctx = me.mode === "supabase" ? await getMemberContext() : null;
+  const isOwner = ctx?.person === "saihaj";
 
-  const supabase = await createSupabaseServerClient();
-  const { data: rel } = await supabase.from("relationships").select("id, start_date").limit(1).maybeSingle();
-  const isOwner = me.person === "saihaj";
-
-  if (!rel) {
+  if (!ctx) {
     return (
-      <Shell isOwner={isOwner}>
-        <p className="text-center text-mauve">The shared world isn&apos;t set up yet.</p>
+      <Shell isOwner={false}>
+        <p className="text-center text-mauve">
+          {me.mode === "supabase" ? "The shared world isn't set up yet." : "Monthsary letters switch on once the shared-world backend is configured."}
+        </p>
       </Shell>
     );
   }
 
-  const start = parseDateOnly(rel.start_date);
+  const start = parseDateOnly(ctx.startDate);
   const now = new Date();
 
-  // RLS decides what comes back: the partner only ever receives letters that
-  // are published AND past their unlock time. Locked content never leaves the DB.
-  const [{ data: letters }, { data: reads }, { data: next }] = await Promise.all([
-    supabase.from("monthsary_letters")
-      .select("id, milestone_number, title, content, unlock_at, publication_status")
-      .order("milestone_number"),
-    supabase.from("letter_reads").select("letter_id"),
-    supabase.rpc("next_letter_unlock", { rel: rel.id }),
+  // Row Level Security decides what comes back. For Dumbo that is ONLY letters
+  // that are published AND past their unlock time; locked content never leaves the database.
+  const [{ data: letters }, { data: reads }, { data: next }, { data: media }] = await Promise.all([
+    ctx.supabase.from("monthsary_letters").select("id, milestone_number, title, content, unlock_at, publication_status").order("milestone_number"),
+    ctx.supabase.from("letter_reads").select("letter_id"),
+    ctx.supabase.rpc("next_letter_unlock", { rel: ctx.relationshipId }),
+    ctx.supabase.from("media_attachments").select("id, letter_id, storage_path, media_type, mime_type, duration_seconds").not("letter_id", "is", null).order("created_at"),
   ]);
 
+  const signed = await signMedia(ctx.supabase, media ?? []);
+  const byLetter = new Map<string, MediaItem[]>();
+  (media ?? []).forEach((m, i) => byLetter.set(m.letter_id, [...(byLetter.get(m.letter_id) ?? []), signed[i]]));
   const opened = new Set((reads ?? []).map((r) => r.letter_id));
-  const items: EnvelopeItem[] = (letters ?? []).map((l) => ({
-    milestone: l.milestone_number,
+
+  const items: LetterItem[] = (letters ?? []).map((l) => ({
     id: l.id,
+    milestone: l.milestone_number,
     title: l.title,
     content: l.content,
     unlockAt: l.unlock_at,
     status: l.publication_status as "draft" | "published",
     opened: opened.has(l.id),
+    attachments: byLetter.get(l.id) ?? [],
   }));
 
+  const wanted = Number((await searchParams).open);
   return (
     <Shell isOwner={isOwner}>
       <MonthsaryClient
         items={items}
         isOwner={isOwner}
-        startDate={rel.start_date}
+        startDate={ctx.startDate}
         unlockedByNow={unlockedCount(start, now)}
         nextUnlockAt={typeof next === "string" ? next : null}
         nowIso={now.toISOString()}
+        initialOpen={Number.isInteger(wanted) ? wanted : null}
       />
     </Shell>
   );
@@ -73,7 +79,8 @@ function Shell({ children, isOwner }: { children: React.ReactNode; isOwner: bool
       </div>
       <header className="mb-12 text-center">
         <span className="text-[11px] uppercase tracking-[0.4em] text-rose/80">Every month, a little letter</span>
-        <h1 className="mt-4 font-serif text-4xl text-cream sm:text-5xl">Monthsary letters 💌</h1>
+        <h1 className="mt-4 font-serif text-4xl text-cream sm:text-5xl">A Little Letter for Every Month of Us 💌</h1>
+        <p className="mx-auto mt-4 max-w-md text-[15px] text-mauve">One more month of loving you, choosing you and being grateful for you.</p>
       </header>
       {children}
     </main>

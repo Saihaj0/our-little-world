@@ -13,6 +13,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X, Mail, Sparkles } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
+import ReplyBox from "@/components/replies/ReplyBox";
 import type { OpenWhenLetter } from "@/lib/content";
 
 export default function Letters({ letters }: { letters: OpenWhenLetter[] }) {
@@ -184,6 +185,8 @@ export default function Letters({ letters }: { letters: OpenWhenLetter[] }) {
                   {active.signOff}
                 </p>
               )}
+
+              <ReplyBox target={{ kind: "static", staticKind: "letter", key: active.id }} />
             </motion.article>
             </div>
           </motion.div>

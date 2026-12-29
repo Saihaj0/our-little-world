@@ -13,6 +13,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Fragment } from "react";
 import Reveal from "@/components/ui/Reveal";
+import ReplyToggle from "@/components/replies/ReplyToggle";
 import type { DecemberChapter as DecemberChapterType } from "@/lib/content";
 
 /** Fixed star positions (no randomness → no hydration mismatch). */
@@ -320,6 +321,11 @@ export default function DecemberChapter({ chapter }: { chapter: DecemberChapterT
           </p>
         </Reveal>
       </div>
+
+
+        <div className="mx-auto mt-12 max-w-2xl px-5">
+          <ReplyToggle target={{ kind: "static", staticKind: "story", key: "december-chapter" }} label="Write back about this story" />
+        </div>
 
       {/* city lights at the bottom of the chapter */}
       <div aria-hidden className="pointer-events-none mx-auto mt-16 max-w-xl opacity-70">

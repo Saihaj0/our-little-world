@@ -45,10 +45,24 @@ export function milestoneDate(start: CalendarDate, n: number): CalendarDate {
   return { year, month, day: Math.min(start.day, daysInMonth(year, month)) };
 }
 
+/** 00:00 IST on a calendar date, as an instant. */
+export function istMidnight(d: CalendarDate): Date {
+  return new Date(Date.UTC(d.year, d.month - 1, d.day, 0, -IST_OFFSET_MINUTES));
+}
+
 /** The instant a milestone's letter unlocks: 00:00 IST on its date. */
 export function milestoneUnlockAt(start: CalendarDate, n: number): Date {
-  const d = milestoneDate(start, n);
-  return new Date(Date.UTC(d.year, d.month - 1, d.day, 0, -IST_OFFSET_MINUTES));
+  return istMidnight(milestoneDate(start, n));
+}
+
+/** "August 2026" in IST. */
+export function monthYearIST(d: Date): string {
+  return new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(d);
+}
+
+/** "1 August 2026" in IST. */
+export function dayMonthYearIST(d: Date): string {
+  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(d);
 }
 
 export function isAnniversary(n: number): boolean {

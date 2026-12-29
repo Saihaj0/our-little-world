@@ -45,7 +45,8 @@ export default async function Home() {
       futurePlans={futurePlans}
       december={decemberChapter}
       goodbye={decemberGoodbye}
-      sharedWorld={isBackendConfigured()}
+      sharedWorld={isBackendConfigured() && user.mode === "supabase"}
+      person={user.mode === "supabase" ? user.person : null}
     />
   );
 }
