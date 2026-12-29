@@ -11,7 +11,8 @@ import { useState, type FormEvent } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Heart, Lock, LoaderCircle } from "lucide-react";
 
-export default function LockScreen() {
+export default function LockScreen({ choosePerson = false }: { choosePerson?: boolean }) {
+  const [who, setWho] = useState<"saihaj" | "dumbo">("dumbo");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
@@ -26,7 +27,7 @@ export default function LockScreen() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify(choosePerson ? { who, password } : { password }),
       });
       if (res.ok) {
         // Full navigation so the server renders the unlocked site.
@@ -82,6 +83,36 @@ export default function LockScreen() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+          {choosePerson && (
+            <fieldset className="grid grid-cols-2 gap-3">
+              <legend className="sr-only">Who is coming in?</legend>
+              {(
+                [
+                  ["dumbo", "Dumbo"],
+                  ["saihaj", "Saihaj"],
+                ] as const
+              ).map(([id, label]) => (
+                <label
+                  key={id}
+                  className={`cursor-pointer rounded-2xl border px-4 py-3 text-center text-sm transition focus-within:ring-2 focus-within:ring-rose/60 ${
+                    who === id
+                      ? "border-rose/60 bg-rose/10 text-cream"
+                      : "border-cream/10 bg-cream/5 text-mauve hover:border-rose/30"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="who"
+                    value={id}
+                    checked={who === id}
+                    onChange={() => setWho(id)}
+                    className="sr-only"
+                  />
+                  {label} <span aria-hidden>♡</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           <div className="relative">
             <label htmlFor="password" className="sr-only">
               Password

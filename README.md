@@ -168,6 +168,47 @@ vercel --prod
 
 or use **Deployments → ··· → Redeploy** in the dashboard.
 
+## Shared world setup (optional — Monthsary letters, Phase 1–2)
+
+Everything in this section is **optional**. With no Supabase variables set, the
+site behaves exactly as it always has (one shared password). Setting them
+switches on two separate accounts and the shared features.
+
+**What exists so far:** two-account login, the database foundation (tables,
+Row Level Security, notifications table), and **Monthsary letters** (`/monthsary`).
+**Not built yet:** replies, taps, diary, Same Sky, Memory Restoration Room,
+characters, push notifications, PWA.
+
+### Steps (you do these; nothing here runs automatically)
+
+1. Create a free project at supabase.com.
+2. **Authentication → Providers → Email:** turn **off** "Allow new users to sign up".
+3. **Authentication → Users → Add user:** create two users (tick "Auto confirm") —
+   Saihaj's and Dumbo's email, each with their own strong password.
+4. **SQL Editor:** run `supabase/migrations/0001_foundation.sql`, then `0002_monthsary_letters.sql`.
+5. Still in the SQL Editor, run once (use your real emails and the real date you
+   became a couple, `YYYY-MM-DD` — it is never guessed):
+
+       select public.bootstrap_relationship('saihaj@email', 'dumbo@email', date 'YYYY-MM-DD');
+
+6. Add the variables from `.env.example` ("OPTIONAL" block) to `.env` locally and to
+   Vercel → Settings → Environment Variables, then redeploy. Keep
+   `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET` secret.
+7. Monthsary letters unlock at **00:00 IST** on each monthsary, decided by the
+   database clock. `vercel.json` schedules a daily job (18:30 UTC = 00:00 IST)
+   that creates the "new letter" notification. Letters are readable on time even
+   if that job is late.
+
+### Tests
+
+    npm test          # unit tests for the monthsary date logic (no setup needed)
+    npm run test:db   # applies the migrations to a throw-away local Postgres and
+                      # checks the security rules (needs PostgreSQL server binaries)
+
+`test:db` runs against plain Postgres with a stand-in for Supabase's `auth`
+schema. It proves the Row Level Security rules; it is not a test of Supabase
+itself, the login flow, or the deployed site.
+
 ## 13. Limitations (please read)
 
 - **Sessions are cookies, not accounts.** There's one password, one shared

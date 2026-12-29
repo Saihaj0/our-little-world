@@ -12,6 +12,8 @@ import { Menu, X, LogOut } from "lucide-react";
 interface NavSection {
   id: string;
   label: string;
+  /** A separate page instead of an on-page anchor. */
+  href?: string;
 }
 
 const SECTIONS: NavSection[] = [
@@ -25,10 +27,13 @@ const SECTIONS: NavSection[] = [
   { id: "final-letter", label: "One Last Thing ♡" },
 ];
 
-export default function Navigation() {
+export default function Navigation({ sharedWorld = false }: { sharedWorld?: boolean }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const reducedMotion = useReducedMotion();
+  const links: NavSection[] = sharedWorld
+    ? [...SECTIONS, { id: "monthsary", label: "Monthsaries", href: "/monthsary" }]
+    : SECTIONS;
 
   useEffect(() => {
     function onScroll() {
@@ -76,10 +81,10 @@ export default function Navigation() {
 
         {/* Desktop links */}
         <ul className="hidden items-center gap-7 lg:flex">
-          {SECTIONS.map((s) => (
+          {links.map((s) => (
             <li key={s.id}>
               <a
-                href={`#${s.id}`}
+                href={s.href ?? `#${s.id}`}
                 className="text-[13px] tracking-wide text-mauve transition-colors hover:text-cream"
               >
                 {s.label}
@@ -121,10 +126,10 @@ export default function Navigation() {
             className="overflow-hidden border-b border-rose/10 bg-ink/95 backdrop-blur-xl lg:hidden"
           >
             <ul className="flex flex-col gap-1 px-6 py-4">
-              {SECTIONS.map((s) => (
+              {links.map((s) => (
                 <li key={s.id}>
                   <a
-                    href={`#${s.id}`}
+                    href={s.href ?? `#${s.id}`}
                     onClick={() => setOpen(false)}
                     className="block rounded-xl px-3 py-3 text-cream transition-colors hover:bg-rose/10"
                   >

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LockScreen from "./LockScreen";
+import { isBackendConfigured } from "@/lib/supabase/config";
 
 export const metadata: Metadata = {
   title: "A little place made just for us",
@@ -11,5 +12,5 @@ export const metadata: Metadata = {
  * without a valid session cookie.
  */
 export default function WelcomePage() {
-  return <LockScreen />;
+  return <LockScreen choosePerson={isBackendConfigured()} />;
 }

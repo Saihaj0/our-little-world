@@ -54,6 +54,8 @@ interface WorldShellProps {
   futurePlans: FuturePlan[];
   december: DecemberChapterType;
   goodbye: DecemberGoodbyeType;
+  /** True once the Supabase backend is configured (unlocks shared-world links). */
+  sharedWorld?: boolean;
 }
 
 export default function WorldShell(props: WorldShellProps) {
@@ -101,7 +103,7 @@ export default function WorldShell(props: WorldShellProps) {
       {/* Render the world immediately underneath so the intro can fade
           away over it — but hidden from assistive tech until entered. */}
       <div aria-hidden={introDone === false} className={introDone === false ? "invisible" : ""}>
-        <Navigation />
+        <Navigation sharedWorld={props.sharedWorld} />
         <main>
           <Hero profile={props.profile} />
           <Timeline entries={props.timeline} />

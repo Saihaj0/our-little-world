@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
-import { verifySessionToken, SESSION_COOKIE } from "@/lib/auth/session";
+import { getCurrentUser } from "@/lib/auth/current";
+import { isBackendConfigured } from "@/lib/supabase/config";
 import WorldShell from "@/components/world/WorldShell";
 import {
   siteProfile,
@@ -26,11 +26,9 @@ export const dynamic = "force-dynamic";
  * disabled or misconfigured, private content still never renders.
  */
 export default async function Home() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE)?.value;
-  const valid = await verifySessionToken(token);
+  const user = await getCurrentUser();
 
-  if (!valid) {
+  if (!user) {
     redirect("/welcome");
   }
 
@@ -47,6 +45,7 @@ export default async function Home() {
       futurePlans={futurePlans}
       december={decemberChapter}
       goodbye={decemberGoodbye}
+      sharedWorld={isBackendConfigured()}
     />
   );
 }

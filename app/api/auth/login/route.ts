@@ -6,6 +6,8 @@ import {
   SESSION_COOKIE,
 } from "@/lib/auth/session";
 import { registerFailedAttempt, clearAttempts } from "@/lib/auth/rate-limit";
+import { getAuthorisedEmails, isBackendConfigured, isPersonId, PEOPLE } from "@/lib/supabase/config";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
@@ -54,6 +56,42 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const key = clientKey(request);
+
+  // Two-account mode (Supabase). Each person signs in with their own password;
+  // there is no registration — only the two configured addresses can sign in.
+  if (isBackendConfigured()) {
+    const who =
+      typeof body === "object" && body !== null && "who" in body
+        ? (body as { who: unknown }).who
+        : undefined;
+    const emails = getAuthorisedEmails();
+    if (!isPersonId(who) || !emails) {
+      return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+    }
+
+    const supabase = await createSupabaseServerClient();
+    const { error } = await supabase.auth.signInWithPassword({
+      email: emails[who],
+      password,
+    });
+
+    if (error) {
+      const verdict = registerFailedAttempt(key);
+      if (!verdict.allowed) {
+        return NextResponse.json(
+          {
+            error: "Too many attempts. Please wait a little while and try again.",
+            retryAfterSeconds: verdict.retryAfterSeconds,
+          },
+          { status: 429, headers: { "Retry-After": String(verdict.retryAfterSeconds) } },
+        );
+      }
+      return NextResponse.json({ error: "That didn't work. Try again?" }, { status: 401 });
+    }
+
+    clearAttempts(key);
+    return NextResponse.json({ ok: true, name: PEOPLE[who].name });
+  }
 
   // Fail closed if the server is misconfigured — never fall back to
   // accepting everything (or revealing config details to the client).

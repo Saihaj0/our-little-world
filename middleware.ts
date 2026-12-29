@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifySessionToken, SESSION_COOKIE } from "@/lib/auth/session";
+import { isBackendConfigured } from "@/lib/supabase/config";
+import { readSupabaseSession } from "@/lib/supabase/middleware";
 
 /**
  * Server-side protection for every route.
@@ -16,15 +18,29 @@ import { verifySessionToken, SESSION_COOKIE } from "@/lib/auth/session";
 const LOCK_PATH = "/welcome";
 
 /** The login endpoint must be reachable without a session (it IS the gate). */
-const PUBLIC_PATHS = new Set(["/api/auth/login"]);
+const PUBLIC_PATHS = new Set([
+  "/api/auth/login",
+  // Called by the hosting platform's scheduler; it checks its own secret.
+  "/api/cron/release-letters",
+]);
 
 export async function middleware(request: NextRequest) {
   if (PUBLIC_PATHS.has(request.nextUrl.pathname)) {
     return NextResponse.next();
   }
 
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
-  const valid = await verifySessionToken(token);
+  let valid: boolean;
+  let passthrough: NextResponse | null = null;
+  if (isBackendConfigured()) {
+    // Two-account mode: the Supabase session decides (and is refreshed here).
+    const { response, person } = await readSupabaseSession(request);
+    valid = person !== null;
+    passthrough = response;
+  } else {
+    // Original mode: the signed shared-password cookie.
+    const token = request.cookies.get(SESSION_COOKIE)?.value;
+    valid = await verifySessionToken(token);
+  }
 
   if (valid) {
     // Already unlocked — but never let an authenticated browser sit on the
@@ -32,7 +48,7 @@ export async function middleware(request: NextRequest) {
     if (request.nextUrl.pathname === LOCK_PATH) {
       return NextResponse.redirect(new URL("/", request.url));
     }
-    return NextResponse.next();
+    return passthrough ?? NextResponse.next();
   }
 
   if (request.nextUrl.pathname === LOCK_PATH) {
