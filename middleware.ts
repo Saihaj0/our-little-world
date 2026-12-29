@@ -21,6 +21,11 @@ const LOCK_PATH = "/welcome";
 const PUBLIC_PATHS = new Set([
   // The service worker script is fetched by the browser without page cookies. It contains no secrets.
   "/sw.js",
+  // Install metadata and icons: fetched by the browser without page cookies; they contain nothing private.
+  "/manifest.webmanifest",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/icon-maskable-512.png",
   "/api/auth/login",
   // Called by the hosting platform's scheduler; it checks its own secret.
   "/api/cron/release-letters",

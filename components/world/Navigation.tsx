@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { logoutAndLeave } from "@/lib/client/logout";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Menu, X, LogOut } from "lucide-react";
 
@@ -27,13 +28,24 @@ const SECTIONS: NavSection[] = [
   { id: "final-letter", label: "One Last Thing ♡" },
 ];
 
+/** Every shared-world page, grouped under "More of us". */
+export const MORE_OF_US: NavSection[] = [
+  { id: "monthsary", label: "Monthsary letters", href: "/monthsary" },
+  { id: "replies", label: "Letters from Dumbo", href: "/replies" },
+  { id: "diary", label: "A day in my life", href: "/diary" },
+  { id: "sky", label: "Same sky", href: "/sky" },
+  { id: "taps", label: "Little taps", href: "/taps" },
+  { id: "restoration", label: "Memory restoration", href: "/restoration" },
+  { id: "characters", label: "Our little characters", href: "/characters" },
+  { id: "settings", label: "Settings", href: "/settings" },
+];
+
 export default function Navigation({ sharedWorld = false }: { sharedWorld?: boolean }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const reducedMotion = useReducedMotion();
-  const links: NavSection[] = sharedWorld
-    ? [...SECTIONS, { id: "monthsary", label: "Monthsaries", href: "/monthsary" }]
-    : SECTIONS;
+  const links: NavSection[] = sharedWorld ? [...SECTIONS, { id: "more-of-us", label: "More of us" }] : SECTIONS;
+  const moreLinks = sharedWorld ? MORE_OF_US : [];
 
   useEffect(() => {
     function onScroll() {
@@ -54,13 +66,7 @@ export default function Navigation({ sharedWorld = false }: { sharedWorld?: bool
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  async function handleLogout() {
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-    } finally {
-      window.location.assign("/welcome");
-    }
-  }
+  const handleLogout = logoutAndLeave;
 
   return (
     <header
@@ -137,6 +143,12 @@ export default function Navigation({ sharedWorld = false }: { sharedWorld?: bool
                   </a>
                 </li>
               ))}
+              {moreLinks.length > 0 && (
+                <li className="mt-2 border-t border-cream/10 pt-3">
+                  <p className="px-3 pb-1 text-[11px] uppercase tracking-[0.3em] text-mauve">More of us</p>
+                  <ul>{moreLinks.map((m) => <li key={m.id}><a href={m.href} onClick={() => setOpen(false)} className="block rounded-xl px-3 py-2.5 text-cream transition-colors hover:bg-rose/10">{m.label}</a></li>)}</ul>
+                </li>
+              )}
               <li className="mt-2 border-t border-cream/10 pt-3">
                 <button
                   onClick={handleLogout}

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { buildCsp } from "./lib/csp";
 
 /**
  * Security headers applied to every response.
@@ -20,27 +21,7 @@ const securityHeaders = [
   },
   {
     key: "Content-Security-Policy",
-    value: [
-      "default-src 'self'",
-      // 'unsafe-inline' for styles is required by Next.js + framer-motion inline styles.
-      // Dev-only 'unsafe-eval': Next.js dev mode's React Refresh runtime evals
-      // code; without it the client bundle crashes at boot (the lock screen
-      // stays invisible). Production stays strict — eval is not needed there.
-      `script-src 'self' 'unsafe-inline'${
-        process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""
-      }`,
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "font-src 'self' https://fonts.gstatic.com",
-      // Images: self + data: (inline SVG placeholders) + blob (lightbox).
-      "img-src 'self' data: blob:",
-      // The songs section opens Spotify/YouTube; no embeds are loaded, so
-      // media/connect stay 'self'. Loosen if you add official embeds.
-      "media-src 'self' blob:",
-      "connect-src 'self'",
-      "frame-ancestors 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-    ].join("; "),
+    value: buildCsp(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NODE_ENV === "development"),
   },
 ];
 

@@ -60,6 +60,8 @@ interface WorldShellProps {
   sharedWorld?: boolean;
   /** Which account is signed in (shared-world mode only). */
   person?: PersonId | null;
+  /** Server-rendered "A Little More of Us" section (shared-world mode only). */
+  moreOfUs?: React.ReactNode;
 }
 
 export default function WorldShell(props: WorldShellProps) {
@@ -119,6 +121,7 @@ export default function WorldShell(props: WorldShellProps) {
           <Songs songs={props.songs} />
           <BucketList items={props.bucketItems} />
           <FuturePlansSection plans={props.futurePlans} />
+          {props.moreOfUs}
           <FinalLetterSection letter={props.finalLetter} />
         </main>
         <Footer herName={props.profile.herName} />

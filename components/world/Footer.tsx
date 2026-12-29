@@ -3,15 +3,10 @@
 /** Footer — signs off with the site's signature line. */
 
 import { LogOut } from "lucide-react";
+import { logoutAndLeave } from "@/lib/client/logout";
 
 export default function Footer({ herName }: { herName: string }) {
-  async function handleLogout() {
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-    } finally {
-      window.location.assign("/welcome");
-    }
-  }
+  const handleLogout = logoutAndLeave;
 
   return (
     <footer className="border-t border-rose/10 px-5 py-14 sm:px-8">

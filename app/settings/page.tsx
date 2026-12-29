@@ -28,6 +28,10 @@ export default async function SettingsPage() {
         <p className="mt-3 text-blush">Choose which little things reach you.</p>
       </header>
       <SettingsForm prefs={prefs} pushAvailable={pushConfigured()} vapidKey={publicVapidKey()} />
+      <section className="glass mt-10 rounded-2xl p-5 text-sm text-mauve">
+        <h2 className="font-serif text-lg text-cream">Keep it on your home screen</h2>
+        <p className="mt-1">On a phone, open the browser menu and choose “Add to Home Screen” (on iPhone, use Share → Add to Home Screen). Notifications need it installed on iPhone. Nothing private is saved for offline use — you still need to be signed in and online.</p>
+      </section>
     </main>
   );
 }

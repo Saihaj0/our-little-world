@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/current";
 import { isBackendConfigured } from "@/lib/supabase/config";
+import MoreOfUs from "@/components/world/MoreOfUs";
+import { getMemberContext } from "@/lib/server/context";
 import WorldShell from "@/components/world/WorldShell";
 import {
   siteProfile,
@@ -32,6 +34,8 @@ export default async function Home() {
     redirect("/welcome");
   }
 
+  const ctx = user.mode === "supabase" ? await getMemberContext() : null;
+
   return (
     <WorldShell
       profile={siteProfile}
@@ -47,6 +51,7 @@ export default async function Home() {
       goodbye={decemberGoodbye}
       sharedWorld={isBackendConfigured() && user.mode === "supabase"}
       person={user.mode === "supabase" ? user.person : null}
+      moreOfUs={ctx ? <MoreOfUs ctx={ctx} /> : null}
     />
   );
 }
