@@ -19,6 +19,8 @@ const LOCK_PATH = "/welcome";
 
 /** The login endpoint must be reachable without a session (it IS the gate). */
 const PUBLIC_PATHS = new Set([
+  // The service worker script is fetched by the browser without page cookies. It contains no secrets.
+  "/sw.js",
   "/api/auth/login",
   // Called by the hosting platform's scheduler; it checks its own secret.
   "/api/cron/release-letters",

@@ -30,5 +30,8 @@ for t in supabase/tests/[0-9]*.sql; do
   [ "${VERBOSE:-}" = 1 ] && echo "$OUT" | sed -n 's/.*NOTICE:  //p'
   TOTAL=$((TOTAL + N))
 done
+CONC="$(bash supabase/tests/concurrency.sh "${PSQL[@]}" 2>&1)" || { echo "$CONC"; echo "CONCURRENCY TESTS FAILED"; exit 1; }
+echo "$CONC" | sed 's/^/• /'
+TOTAL=$((TOTAL + $(echo "$CONC" | grep -c '^ok')))
 echo "$TOTAL checks passed"
 echo "ALL DATABASE TESTS PASSED"

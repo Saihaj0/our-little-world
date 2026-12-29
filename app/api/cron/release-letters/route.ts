@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { flushPush } from "@/lib/server/push";
 import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -25,7 +26,8 @@ export async function GET(request: Request) {
   try {
     const { data, error } = await createSupabaseAdminClient().rpc("release_due_letters");
     if (error) throw error;
-    return NextResponse.json({ released: data });
+    const push = await flushPush().catch(() => ({ sent: 0 })); // pushes the new-letter notifications
+    return NextResponse.json({ released: data, pushed: push.sent });
   } catch {
     return NextResponse.json({ error: "Release job failed" }, { status: 500 });
   }

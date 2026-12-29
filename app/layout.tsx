@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Cormorant, Inter } from "next/font/google";
 import "./globals.css";
+import SharedChrome from "@/components/shared/SharedChrome";
 
 const serifFace = Cormorant({
   subsets: ["latin"],
@@ -45,12 +46,14 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${serifFace.variable} ${sansFace.variable} ${handFace.variable}`}>
-      <body className="film-grain min-h-dvh antialiased">{children}</body>
+      <body className="film-grain min-h-dvh antialiased">{children}
+        <SharedChrome />
+      </body>
     </html>
   );
 }
